@@ -55,4 +55,4 @@ def clearTable():
     con.close()
 
 
-print(findTag('steam')[0][0])
+# print(findTag('steam')[0][0])

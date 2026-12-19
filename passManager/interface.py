@@ -73,7 +73,8 @@ def addPass():
     pas = Prompt.ask('Введи пароль', password = True)
     return tag, login, pas
 
-
+def requisTag():
+    pass
 
 # mainScreen()
 # from rich.prompt import Prompt
