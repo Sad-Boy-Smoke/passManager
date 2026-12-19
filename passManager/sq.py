@@ -1,21 +1,22 @@
+from paths import DB_PATH
 import sqlite3 as sq3
 
 def createTable():
-    con = sq3.connect('data/secretPass.db')
+    con = sq3.connect(DB_PATH)
     cur = con.cursor()
     cur.execute("CREATE TABLE movie(tag, log, pass)")
     con.commit()
     con.close()
 
 def addElement(data):
-    con = sq3.connect('data/secretPass.db')
+    con = sq3.connect(DB_PATH)
     cur = con.cursor()
     cur.executemany("INSERT INTO movie VALUES(?, ?, ?)", data)
     con.commit()
     con.close()
 
 def removeElement(log):
-    con = sq3.connect("data/secretPass.db")
+    con = sq3.connect(DB_PATH)
     cur =con.cursor()
     cur.execute("DELETE FROM movie WHERE log = ?", (log, ))
     con.commit()
@@ -23,7 +24,7 @@ def removeElement(log):
     return True
 
 def findTag(tag):
-    con = sq3.connect("data/secretPass.db")
+    con = sq3.connect(DB_PATH)
     cur = con.cursor()
     cur.execute("SELECT tag, log, pass FROM movie WHERE tag = ?", (tag, ))
     result = cur.fetchall()
@@ -32,7 +33,7 @@ def findTag(tag):
     return result
 
 def editPass(newPass, log):
-    con = sq3.connect("data/secretPass.db")
+    con = sq3.connect(DB_PATH)
     cur = con.cursor()
 
     cur.execute("UPDATE movie SET pass = ? WHERE LOG = ?", (newPass, log))
@@ -41,14 +42,14 @@ def editPass(newPass, log):
     return True
 
 def editLog(newLog, log):
-    con = sq3.connect("data/secretPass.db")
+    con = sq3.connect(DB_PATH)
     con.cursor()
     con.execute("UPDATE movie SET log = ? WHERE log = ?", (newLog, log))
     con.commit()
     con.close()
 
 def clearTable():
-    con = sq3.connect("data/secretPass.db")
+    con = sq3.connect(DB_PATH)
     con.cursor()
     con.execute("DELETE FROM movie")
     con.commit()

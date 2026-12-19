@@ -1,4 +1,4 @@
-import os
+from paths import CONFIG_PATH, DATA_DIR, DB_PATH
 import base64
 from cryptography.fernet import InvalidToken
 from time import sleep
@@ -7,8 +7,6 @@ import interface
 import sq
 
 
-DB_PATH = os.path.join("data", "secretPass.db")
-CONFIG_PATH = os.path.join("data", "data.ini")
 VERIFICATION_TEXT = b"ghostCD4"
 
 
@@ -60,7 +58,10 @@ def login():
 
 
 def main():
-    if os.path.exists(DB_PATH):
+    DATA_DIR.mkdir(exist_ok=True)
+    if DB_PATH.exists() != CONFIG_PATH.exists():
+        raise FileNotFoundError(f'В {DATA_DIR} должны быть вместе data.ini и secretPass.db. Проверьте файлы хранилища.')
+    if DB_PATH.exists():
         key = login()
     else:
         key = createVault()

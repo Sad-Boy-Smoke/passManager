@@ -74,6 +74,7 @@ def addPass():
     return tag, login, pas
 
 def requisTag():
+    
     pass
 
 # mainScreen()

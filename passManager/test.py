@@ -1,3 +1,3 @@
-import os
+from paths import CONFIG_PATH, DB_PATH
 
-print(os.path.exists("data\\data.ini"))
+print(CONFIG_PATH.is_file() and DB_PATH.is_file())
