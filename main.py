@@ -1,0 +1,92 @@
+import os
+import base64
+from cryptography.fernet import InvalidToken
+from time import sleep
+import crypto
+import interface
+import sq
+
+
+DB_PATH = os.path.join("data", "secretPass.db")
+CONFIG_PATH = os.path.join("data", "data.ini")
+VERIFICATION_TEXT = b"ghostCD4"
+
+
+def readCredentials():
+    with open(CONFIG_PATH, "r", encoding="ascii") as file:
+        salt_text = file.readline().strip()
+        verifier = file.readline().strip()
+
+    if not salt_text or not verifier:
+        raise ValueError("В data.ini отсутствуют соль или проверочная метка")
+
+    salt = base64.b64decode(salt_text, validate=True)
+    return salt, verifier
+
+
+def writeCredentials(salt_text, verifier):
+    with open(CONFIG_PATH, "w", encoding="ascii") as file:
+        file.write(salt_text + "\n" + verifier + "\n")
+
+
+def createVault():
+    user_pass = interface.firstLog()
+    salt_text = crypto.genSalt()
+    salt = base64.b64decode(salt_text, validate=True)
+    key = crypto.genKey(salt, user_pass)
+    verifier = crypto.encryptData(key, VERIFICATION_TEXT.decode("ascii"))
+    writeCredentials(salt_text, verifier)
+    sq.createTable()
+
+    return key
+
+
+def login():
+    salt, verifier = readCredentials()
+
+    while True:
+        user_pass = interface.requistPass()
+        key = crypto.genKey(salt, user_pass)
+        try:
+            verification_text = crypto.decryptData(key, verifier)
+        except InvalidToken:
+            interface.console.print("Неверный мастер-пароль", style="bold red")
+            continue
+
+        if verification_text != VERIFICATION_TEXT:
+            raise ValueError("Проверочная метка в data.ini повреждена")
+
+        return key
+
+
+def main():
+    if os.path.exists(DB_PATH):
+        key = login()
+    else:
+        key = createVault()
+
+    interface.console.print("Доступ открыт", style="green")
+    while True:
+        interface.console.clear()
+        usrChoice = interface.mainScreen()
+        match usrChoice:
+            case '1':
+                interface.console.print('Добавление пароля в базу')
+                tag, log, pas = interface.addPass()
+                cryptoUsrPass = crypto.encryptData(key, pas)
+                sq.addElement([(tag, log, cryptoUsrPass)])
+                interface.console.print('Пароль добавлен в базу')
+                sleep(1)
+            case '2':
+                interface.console.print('Просмотр базы паролей')
+            case '3':
+                interface.console.print('Удалить пароль из базы')
+            case '4':
+                interface.console.print('Выход')
+                break
+            case '5':
+                interface.console.print('Удалить всю базу паролей!!! ALAAAAAARRRRMMMMMM')
+
+if __name__ == "__main__":
+    main()
+        
