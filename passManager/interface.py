@@ -73,9 +73,9 @@ def addPass():
     pas = Prompt.ask('Введи пароль', password = True)
     return tag, login, pas
 
-def requisTag():
-    
-    pass
+# def requisTag():
+#     console.print("Введи тег для поиска по базе паролей", style = "rgb(138,43,226)")
+#     return Prompt.ask("Введи тег")
 
 # mainScreen()
 # from rich.prompt import Prompt

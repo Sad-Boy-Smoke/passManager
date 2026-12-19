@@ -78,8 +78,29 @@ def main():
                 sq.addElement([(tag, log, cryptoUsrPass)])
                 interface.console.print('Пароль добавлен в базу')
                 sleep(1)
+                
             case '2':
-                interface.console.print('Просмотр базы паролей')
+                tag = interface.Prompt.ask('Введи тег для поиска по базе паролей')
+                
+                count = 1
+                foundedLog = []
+                
+                for i in sq.findTag(tag):
+                    interface.console.print(f"{count}. {i[0]} - {i[1]}")
+                    count += 1
+                    foundedLog.append(i[1])
+
+                if foundedLog:
+                    userChoose = int(interface.Prompt.ask('Выбери от какого логина нужен пароль'))
+                    if userChoose > len(foundedLog) or userChoose < 1:
+                        interface.console.print('Такого логина нет в базе')
+                    else:
+                        encryptedPass = sq.findPass(tag, foundedLog[userChoose - 1])
+                        if encryptedPass is None:
+                            interface.console.print('Пароль для этого логина не найден')
+                        else:
+                            userPass = crypto.decryptData(key, encryptedPass)
+                            interface.console.print(f"Пароль от {foundedLog[userChoose - 1]} - {userPass.decode('utf-8')}")
             case '3':
                 interface.console.print('Удалить пароль из базы')
             case '4':

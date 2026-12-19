@@ -26,11 +26,19 @@ def removeElement(log):
 def findTag(tag):
     con = sq3.connect(DB_PATH)
     cur = con.cursor()
-    cur.execute("SELECT tag, log, pass FROM movie WHERE tag = ?", (tag, ))
+    cur.execute("SELECT tag, log FROM movie WHERE tag = ?", (tag, ))
     result = cur.fetchall()
     con.commit()
     con.close()    
     return result
+
+def findPass(tag, log):
+    con = sq3.connect(DB_PATH)
+    cur = con.cursor()
+    cur.execute("SELECT pass FROM movie WHERE tag = ? AND log = ?", (tag, log))
+    result = cur.fetchone()
+    con.close()
+    return result[0] if result else None
 
 def editPass(newPass, log):
     con = sq3.connect(DB_PATH)
@@ -56,4 +64,4 @@ def clearTable():
     con.close()
 
 
-# print(findTag('steam')[0][0])
+print(findTag('steam'))
