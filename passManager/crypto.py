@@ -12,7 +12,7 @@ def genKey(salt, userPass):
         length=32,
         iterations=1,
         lanes=4,
-        memory_cost=2**21
+        memory_cost=64 * 1024
     )
     key = base64.urlsafe_b64encode(kdf.derive(userPass.encode()))
     return key
